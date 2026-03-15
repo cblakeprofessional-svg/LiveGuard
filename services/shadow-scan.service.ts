@@ -1,12 +1,25 @@
 import { createClient } from '@/lib/supabase/client'
 
+function getBaseUrl() {
+  let url =
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    process.env.NEXT_PUBLIC_VERCEL_URL ||
+    (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000')
+
+  if (!url.startsWith('http')) {
+    url = `https://${url}`
+  }
+
+  return url.endsWith('/') ? url.slice(0, -1) : url
+}
+
 export async function connectGoogleMailbox() {
   const supabase = createClient()
 
   await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: {
-      redirectTo: `${window.location.origin}/auth/callback`,
+      redirectTo: `${getBaseUrl()}/auth/callback`,
       scopes: 'openid email profile',
     },
   })
@@ -18,7 +31,7 @@ export async function connectMicrosoftMailbox() {
   await supabase.auth.signInWithOAuth({
     provider: 'azure',
     options: {
-      redirectTo: `${window.location.origin}/auth/callback`,
+      redirectTo: `${getBaseUrl()}/auth/callback`,
       scopes: 'openid email profile offline_access User.Read',
     },
   })
